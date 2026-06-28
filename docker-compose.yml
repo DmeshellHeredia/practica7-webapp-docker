@@ -1,0 +1,37 @@
+services:
+  # Servicio de aplicación: PHP + Apache (se construye con el Dockerfile).
+  app:
+    build: .
+    container_name: practica7_app
+    ports:
+      - "8080:80"            # Acceso desde el host en http://localhost:8080
+    environment:
+      DB_HOST: db            # Nombre del servicio de base de datos (resuelto por la red de Docker)
+      DB_NAME: practica7_db
+      DB_USER: usuario
+      DB_PASSWORD: password123
+    depends_on:
+      db:
+        condition: service_healthy   # Esperar a que MySQL esté listo antes de arrancar la app
+
+  # Servicio de base de datos MySQL.
+  db:
+    image: mysql:8.0
+    container_name: practica7_mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: practica7_db
+      MYSQL_USER: usuario
+      MYSQL_PASSWORD: password123
+      MYSQL_ROOT_PASSWORD: root123
+    volumes:
+      - db_data:/var/lib/mysql          # Persistencia de los datos de MySQL
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# Volumen con nombre para conservar la base de datos entre reinicios.
+volumes:
+  db_data:

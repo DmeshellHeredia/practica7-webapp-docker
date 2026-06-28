@@ -1,0 +1,14 @@
+# Datos persistentes de MySQL 
+db_data/
+
+# Variables de entorno sensibles
+.env
+
+# Dependencias
+vendor/
+
+# Archivos del sistema operativo / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
